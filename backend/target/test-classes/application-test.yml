@@ -1,0 +1,24 @@
+# Test profile configuration using H2 in MySQL mode with Flyway enabled; loaded by Spring Boot tests.
+spring:
+  datasource:
+    url: jdbc:h2:mem:tradewise_test;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+tradewise:
+  upstox:
+    analytics-token: ""
+    instruments-url: ""
+  trading:
+    enforce-market-hours: true

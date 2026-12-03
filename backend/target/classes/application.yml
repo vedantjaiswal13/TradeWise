@@ -1,0 +1,59 @@
+# TradeWise Spring Boot configuration. Loaded by Spring Boot at startup.
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: tradewise
+  datasource:
+    url: jdbc:mysql://${MYSQLHOST:localhost}:${MYSQLPORT:3306}/${MYSQLDATABASE:tradewise}?sslMode=PREFERRED&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${MYSQLUSER:root}
+    password: ${MYSQLPASSWORD:Veduj@13}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+tradewise:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-change-this-secret-key-at-least-32-bytes-long}
+    access-expiration-ms: ${JWT_ACCESS_EXP_MS:900000}
+    refresh-expiration-ms: ${JWT_REFRESH_EXP_MS:2592000000}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:690329541908-s3adh7n0jkalhd48v52t7qb4pa12krsl.apps.googleusercontent.com}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
+  upstox:
+    analytics-token: ${UPSTOX_ANALYTICS_TOKEN:}
+    base-url: https://api.upstox.com
+    instruments-url: https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz
+    ltp-cache-ttl-seconds: 8
+    intraday-cache-ttl-seconds: 60
+    daily-cache-ttl-seconds: 3600
+    max-feed-subscriptions: 5000
+    rate-limit-per-second: 15
+  trading:
+    initial-capital: 1000000.0000
+    brokerage-rate: 0.0003
+    brokerage-max: 20.0000
+    stt-rate: 0.0010
+    exchange-charge-rate: 0.0000325
+    gst-rate: 0.1800
+    enforce-market-hours: ${ENFORCE_MARKET_HOURS:true}

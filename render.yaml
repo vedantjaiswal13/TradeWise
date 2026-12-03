@@ -1,0 +1,28 @@
+# Render Blueprint for TradeWise Spring Boot backend (Docker, single instance).
+services:
+  - type: web
+    name: tradewise-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: MYSQLHOST
+        sync: false
+      - key: MYSQLPORT
+        value: "3306"
+      - key: MYSQLDATABASE
+        value: tradewise
+      - key: MYSQLUSER
+        sync: false
+      - key: MYSQLPASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        value: 690329541908-s3adh7n0jkalhd48v52t7qb4pa12krsl.apps.googleusercontent.com
+      - key: ENFORCE_MARKET_HOURS
+        value: "true"
+      - key: UPSTOX_ANALYTICS_TOKEN
+        sync: false
