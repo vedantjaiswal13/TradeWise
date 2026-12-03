@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Date;
 
 @Service
@@ -24,6 +25,13 @@ public class JwtService {
             @Value("${tradewise.jwt.refresh-expiration-ms}") long refreshExpirationMs
     ) {
         byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (keyBytes.length < 32) {
+            try {
+                keyBytes = MessageDigest.getInstance("SHA-256").digest(keyBytes);
+            } catch (Exception ex) {
+                throw new IllegalStateException("SHA-256 unavailable", ex);
+            }
+        }
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
         this.accessExpirationMs = accessExpirationMs;
         this.refreshExpirationMs = refreshExpirationMs;
