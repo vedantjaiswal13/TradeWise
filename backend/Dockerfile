@@ -11,4 +11,4 @@ WORKDIR /app
 COPY --from=builder /build/target/*.jar app.jar
 ENV PORT=8080
 EXPOSE 8080
-ENTRYPOINT ["java", "-Xmx384m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xms128m", "-Xmx220m", "-XX:MaxMetaspaceSize=110m", "-XX:+UseSerialGC", "-jar", "app.jar"]

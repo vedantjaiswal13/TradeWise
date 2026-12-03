@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.yourname.tradewise.model.service.TradingServiceTest
 -------------------------------------------------------------------------------
-Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.222 s -- in com.yourname.tradewise.model.service.TradingServiceTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.780 s -- in com.yourname.tradewise.model.service.TradingServiceTest

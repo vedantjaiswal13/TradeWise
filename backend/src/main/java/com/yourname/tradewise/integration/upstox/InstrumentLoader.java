@@ -1,6 +1,8 @@
 // Downloads Upstox NSE instrument master at startup and daily, filtering to Nifty 100 equities; called by StockService and UpstoxFeedClient.
 package com.yourname.tradewise.integration.upstox;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yourname.tradewise.config.UpstoxProperties;
@@ -87,10 +89,11 @@ public class InstrumentLoader {
             }
             Set<String> allowedSymbols = nifty100Map.keySet();
             int matched = 0;
-            try (GZIPInputStream gzip = new GZIPInputStream(response.body())) {
-                JsonNode root = objectMapper.readTree(gzip);
-                if (root.isArray()) {
-                    for (JsonNode node : root) {
+            try (GZIPInputStream gzip = new GZIPInputStream(response.body());
+                 JsonParser parser = objectMapper.getFactory().createParser(gzip)) {
+                if (parser.nextToken() == JsonToken.START_ARRAY) {
+                    while (parser.nextToken() == JsonToken.START_OBJECT) {
+                        JsonNode node = objectMapper.readTree(parser);
                         String segment = node.path("segment").asText("");
                         String type = node.path("instrument_type").asText("");
                         String symbol = node.path("trading_symbol").asText("").toUpperCase();
