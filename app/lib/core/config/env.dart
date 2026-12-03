@@ -7,12 +7,12 @@ class Env {
   static const String _customBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
 
   static String get apiBaseUrl {
-    if (_customBaseUrl.isNotEmpty) {
-      return _customBaseUrl;
-    }
-    return flavor == 'prod'
-        ? 'https://tradewise-backend-production.up.railway.app'
-        : 'http://10.0.2.2:8080';
+    final url = _customBaseUrl.isNotEmpty
+        ? _customBaseUrl
+        : (flavor == 'prod'
+            ? 'https://tradewise-i1pc.onrender.com'
+            : 'http://10.0.2.2:8080');
+    return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
 
   static String get wsBaseUrl {
@@ -24,6 +24,6 @@ class Env {
 
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue: '690329541908-s3adh7n0jkalhd48v52t7qb4pa12krsl.apps.googleusercontent.com',
+    defaultValue: '690329541908-o8nhlckpsfd2ima1ujhqe3oaraq42vad.apps.googleusercontent.com',
   );
 }

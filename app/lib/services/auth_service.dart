@@ -41,10 +41,14 @@ class AuthService {
     }
     final auth = await account.authentication;
     final idToken = auth.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw const ApiException(400, 'NO_ID_TOKEN', 'Google ID token not available');
+    final accessToken = auth.accessToken;
+    if ((idToken == null || idToken.isEmpty) && (accessToken == null || accessToken.isEmpty)) {
+      throw const ApiException(400, 'NO_ID_TOKEN', 'Google token not available');
     }
-    final data = await _api.post('/api/auth/google', {'idToken': idToken}) as Map<String, dynamic>;
+    final data = await _api.post('/api/auth/google', {
+      if (idToken != null && idToken.isNotEmpty) 'idToken': idToken,
+      if (accessToken != null && accessToken.isNotEmpty) 'accessToken': accessToken,
+    }) as Map<String, dynamic>;
     await _saveAuthTokens(data);
     return User.fromJson(data['user'] as Map<String, dynamic>);
   }
