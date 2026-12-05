@@ -1,7 +1,8 @@
-// Response DTO for behavioral trading insights and portfolio risk metrics; returned by InsightsController.
+// Response DTO for behavioral trading insights, portfolio risk metrics, and today's mistake review; returned by InsightsController.
 package com.yourname.tradewise.model.dto.response;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 
 public record InsightsResponse(
@@ -18,6 +19,19 @@ public record InsightsResponse(
         Map<String, BigDecimal> sectorAllocation,
         BigDecimal lossCutSpeedPercent,
         BigDecimal preservedCapital,
+        TodayReview todayReview,
         String disclaimer
 ) {
+    public record MistakeItem(
+            String rule,
+            String severity,
+            String detail
+    ) {}
+
+    public record TodayReview(
+            int todayTradesCount,
+            String summary,
+            List<MistakeItem> mistakes,
+            List<String> improvements
+    ) {}
 }

@@ -5,6 +5,7 @@ import com.yourname.tradewise.model.dto.response.CandleResponse;
 import com.yourname.tradewise.model.dto.response.MarketStatusResponse;
 import com.yourname.tradewise.model.dto.response.QuoteResponse;
 import com.yourname.tradewise.model.dto.response.StockSearchResponse;
+import com.yourname.tradewise.model.service.CandleService;
 import com.yourname.tradewise.model.service.MarketHoursService;
 import com.yourname.tradewise.model.service.StockService;
 import org.springframework.web.bind.annotation.*;
@@ -16,10 +17,16 @@ import java.util.List;
 public class StockController {
 
     private final StockService stockService;
+    private final CandleService candleService;
     private final MarketHoursService marketHoursService;
 
-    public StockController(StockService stockService, MarketHoursService marketHoursService) {
+    public StockController(
+            StockService stockService,
+            CandleService candleService,
+            MarketHoursService marketHoursService
+    ) {
         this.stockService = stockService;
+        this.candleService = candleService;
         this.marketHoursService = marketHoursService;
     }
 
@@ -41,8 +48,14 @@ public class StockController {
     @GetMapping("/{symbol}/candles")
     public List<CandleResponse> candles(
             @PathVariable String symbol,
-            @RequestParam(name = "range", defaultValue = "1M") String range
+            @RequestParam(name = "range", required = false) String range,
+            @RequestParam(name = "interval", required = false) String interval,
+            @RequestParam(name = "from", required = false) String from,
+            @RequestParam(name = "to", required = false) String to
     ) {
-        return stockService.getCandles(symbol, range);
+        if (interval != null && !interval.isBlank()) {
+            return candleService.getCandlesByInterval(symbol, interval, from, to);
+        }
+        return stockService.getCandles(symbol, range != null ? range : "1M");
     }
 }

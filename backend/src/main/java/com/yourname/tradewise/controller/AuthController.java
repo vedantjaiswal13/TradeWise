@@ -35,8 +35,8 @@ public class AuthController {
     }
 
     @PostMapping("/google")
-    public AuthResponse googleLogin(@Valid @RequestBody GoogleAuthRequest request) {
-        return authService.loginWithGoogle(request.idToken());
+    public AuthResponse googleLogin(@RequestBody GoogleAuthRequest request) {
+        return authService.loginWithGoogle(request.idToken(), request.accessToken());
     }
 
     @PostMapping("/refresh")

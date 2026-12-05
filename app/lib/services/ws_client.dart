@@ -1,4 +1,4 @@
-// Manages WebSocket connection to /ws/prices with automatic reconnect and connection-state stream; used by QuoteController.
+// Manages WebSocket connection to /ws/prices with batched quote parsing and automatic reconnect; used by QuoteController and MarketController.
 import 'dart:async';
 import 'dart:convert';
 import 'package:web_socket_channel/web_socket_channel.dart';
@@ -35,7 +35,13 @@ class WsClient {
         (raw) {
           try {
             final map = jsonDecode(raw as String) as Map<String, dynamic>;
-            _quoteController.add(StockQuote.fromJson(map));
+            if (map['type'] == 'batch' && map['quotes'] is List) {
+              for (final item in (map['quotes'] as List)) {
+                _quoteController.add(StockQuote.fromJson(item as Map<String, dynamic>));
+              }
+            } else {
+              _quoteController.add(StockQuote.fromJson(map));
+            }
           } catch (_) {}
         },
         onDone: _handleDisconnect,

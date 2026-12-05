@@ -16,6 +16,7 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   google_sign_in: ^6.2.2
   fl_chart: ^0.69.2
+  candlesticks: ^3.0.1
   intl: ^0.19.0
 
 dev_dependencies:

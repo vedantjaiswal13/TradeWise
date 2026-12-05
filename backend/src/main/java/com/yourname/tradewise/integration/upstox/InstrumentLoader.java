@@ -67,7 +67,13 @@ public class InstrumentLoader {
             symbolToKey.put(symbol, key);
             keyToSymbol.put(key, symbol);
         }
-        log.info("Loaded {} Nifty 100 symbols from stock_sector_map", nifty100Map.size());
+        symbolToKey.put("NIFTY50", "NSE_INDEX|Nifty 50");
+        keyToSymbol.put("NSE_INDEX|Nifty 50", "NIFTY50");
+        symbolToKey.put("BANKNIFTY", "NSE_INDEX|Nifty Bank");
+        keyToSymbol.put("NSE_INDEX|Nifty Bank", "BANKNIFTY");
+        symbolToKey.put("SENSEX", "BSE_INDEX|SENSEX");
+        keyToSymbol.put("BSE_INDEX|SENSEX", "SENSEX");
+        log.info("Loaded {} Nifty 100 symbols + 3 indices", nifty100Map.size());
     }
 
     @Scheduled(cron = "0 0 8 * * *", zone = "Asia/Kolkata")
@@ -136,5 +142,13 @@ public class InstrumentLoader {
 
     public boolean isSupportedSymbol(String symbol) {
         return symbol != null && symbolToKey.containsKey(symbol.toUpperCase());
+    }
+
+    public Set<String> getAllSymbols() {
+        return Set.copyOf(nifty100Map.keySet());
+    }
+
+    public Set<String> getAllSymbolsAndIndices() {
+        return Set.copyOf(symbolToKey.keySet());
     }
 }

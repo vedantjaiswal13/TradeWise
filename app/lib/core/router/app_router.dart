@@ -8,6 +8,7 @@ import '../../views/screens/email_login_screen.dart';
 import '../../views/screens/home_screen.dart';
 import '../../views/screens/insights_screen.dart';
 import '../../views/screens/login_screen.dart';
+import '../../views/screens/market_screen.dart';
 import '../../views/screens/orders_screen.dart';
 import '../../views/screens/stock_detail_screen.dart';
 import '../../views/screens/watchlist_screen.dart';
@@ -30,6 +31,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
       GoRoute(path: '/email-login', builder: (_, __) => const EmailLoginScreen()),
       GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
+      GoRoute(path: '/market', builder: (_, __) => const MarketScreen()),
       GoRoute(
         path: '/stock/:symbol',
         builder: (_, state) => StockDetailScreen(symbol: state.pathParameters['symbol']!),

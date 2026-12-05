@@ -192,7 +192,7 @@ class AccountScreen extends ConsumerWidget {
         selectedIndex: 3,
         onDestinationSelected: (idx) {
           if (idx == 0) context.go('/home');
-          if (idx == 1) context.go('/home');
+          if (idx == 1) context.go('/market');
           if (idx == 2) context.go('/insights');
         },
         destinations: const [

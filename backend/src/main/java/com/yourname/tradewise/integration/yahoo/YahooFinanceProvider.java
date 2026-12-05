@@ -71,6 +71,19 @@ public class YahooFinanceProvider {
         ));
     }
 
+    public List<CandleResponse> fetchCandlesByInterval(String symbol, String interval, String from, String to) {
+        String yahooSymbol = toYahooSymbol(symbol);
+        String norm = interval == null ? "1D" : interval.trim();
+        String query = switch (norm) {
+            case "1m" -> "?interval=1m&range=1d";
+            case "5m" -> "?interval=5m&range=5d";
+            case "15m" -> "?interval=15m&range=5d";
+            case "1h" -> "?interval=60m&range=1mo";
+            default -> "?interval=1d&range=6mo";
+        };
+        return fetchCandlesFromQuery(yahooSymbol, query);
+    }
+
     public List<CandleResponse> fetchCandles(String symbol, String range) {
         String yahooSymbol = toYahooSymbol(symbol);
         String normalized = range == null ? "1M" : range.toUpperCase();
@@ -82,6 +95,10 @@ public class YahooFinanceProvider {
             case "ALL" -> "?interval=1wk&range=5y";
             default -> "?interval=1d&range=1mo";
         };
+        return fetchCandlesFromQuery(yahooSymbol, query);
+    }
+
+    private List<CandleResponse> fetchCandlesFromQuery(String yahooSymbol, String query) {
         String url = BASE_URL + URLEncoder.encode(yahooSymbol, StandardCharsets.UTF_8) + query;
         Optional<JsonNode> rootOpt = fetchJson(url);
         if (rootOpt.isEmpty()) {
@@ -131,6 +148,12 @@ public class YahooFinanceProvider {
         String s = symbol.trim().toUpperCase();
         if ("NIFTY50".equals(s) || "^NSEI".equals(s)) {
             return "^NSEI";
+        }
+        if ("BANKNIFTY".equals(s) || "^NSEBANK".equals(s)) {
+            return "^NSEBANK";
+        }
+        if ("SENSEX".equals(s) || "^BSESN".equals(s)) {
+            return "^BSESN";
         }
         return s.endsWith(".NS") ? s : s + ".NS";
     }

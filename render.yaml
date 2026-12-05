@@ -21,7 +21,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: GOOGLE_CLIENT_ID
-        value: 690329541908-s3adh7n0jkalhd48v52t7qb4pa12krsl.apps.googleusercontent.com
+        value: 690329541908-o8nhlckpsfd2ima1ujhqe3oaraq42vad.apps.googleusercontent.com
       - key: ENFORCE_MARKET_HOURS
         value: "true"
       - key: UPSTOX_ANALYTICS_TOKEN

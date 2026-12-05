@@ -125,6 +125,61 @@ public class UpstoxProvider implements MarketDataProvider {
     }
 
     @Override
+    public List<CandleResponse> fetchCandlesByInterval(
+            String symbol,
+            String instrumentKey,
+            String interval,
+            String from,
+            String to
+    ) {
+        if (!hasToken()) {
+            return yahooFallback.fetchCandlesByInterval(symbol, interval, from, to);
+        }
+        String encodedKey = URLEncoder.encode(instrumentKey, StandardCharsets.UTF_8);
+        String norm = interval == null ? "1D" : interval.trim();
+        LocalDate today = LocalDate.now(IST);
+        String toDate = (to != null && !to.isBlank()) ? to : today.toString();
+        String fromDate = (from != null && !from.isBlank()) ? from : switch (norm) {
+            case "1m" -> today.toString();
+            case "5m", "15m" -> today.minusDays(5).toString();
+            case "1h" -> today.minusMonths(1).toString();
+            default -> today.minusMonths(6).toString();
+        };
+
+        String url = switch (norm) {
+            case "1m" -> properties.baseUrl() + "/v3/historical-candle/intraday/" + encodedKey + "/minutes/1";
+            case "5m" -> properties.baseUrl() + "/v3/historical-candle/" + encodedKey + "/minutes/5/" + toDate + "/" + fromDate;
+            case "15m" -> properties.baseUrl() + "/v3/historical-candle/" + encodedKey + "/minutes/15/" + toDate + "/" + fromDate;
+            case "1h" -> properties.baseUrl() + "/v3/historical-candle/" + encodedKey + "/hours/1/" + toDate + "/" + fromDate;
+            default -> properties.baseUrl() + "/v3/historical-candle/" + encodedKey + "/days/1/" + toDate + "/" + fromDate;
+        };
+
+        Optional<JsonNode> rootOpt = getJsonWithRetry(url);
+        if (rootOpt.isEmpty()) {
+            return yahooFallback.fetchCandlesByInterval(symbol, interval, from, to);
+        }
+        JsonNode candlesNode = rootOpt.get().path("data").path("candles");
+        if (!candlesNode.isArray()) {
+            return List.of();
+        }
+        List<CandleResponse> result = new ArrayList<>();
+        for (JsonNode c : candlesNode) {
+            if (c.isArray() && c.size() >= 6) {
+                result.add(new CandleResponse(
+                        c.get(0).asText(),
+                        new BigDecimal(c.get(1).asText("0")),
+                        new BigDecimal(c.get(2).asText("0")),
+                        new BigDecimal(c.get(3).asText("0")),
+                        new BigDecimal(c.get(4).asText("0")),
+                        c.get(5).asLong(0L)
+                ));
+            }
+        }
+        Collections.reverse(result);
+        return result;
+    }
+
+    @Override
     public Optional<Boolean> fetchExchangeOpenStatus() {
         if (!hasToken()) {
             return Optional.empty();

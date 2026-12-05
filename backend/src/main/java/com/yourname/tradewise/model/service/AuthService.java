@@ -101,15 +101,12 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponse loginWithGoogle(String idTokenString) {
-        if (googleClientId == null || googleClientId.isBlank()) {
-            throw new IllegalStateException("Google Sign-In is not configured on the server");
-        }
-        GoogleIdToken.Payload payload = verifyGoogleToken(idTokenString);
-        String googleSub = payload.getSubject();
-        String email = payload.getEmail().toLowerCase();
-        String name = payload.get("name") != null ? payload.get("name").toString() : email;
-        String picture = payload.get("picture") != null ? payload.get("picture").toString() : null;
+    public AuthResponse loginWithGoogle(String idTokenString, String accessTokenString) {
+        GoogleUserInfo userInfo = resolveGoogleUser(idTokenString, accessTokenString);
+        String googleSub = userInfo.sub();
+        String email = userInfo.email().toLowerCase();
+        String name = userInfo.name() != null ? userInfo.name() : email;
+        String picture = userInfo.picture();
 
         User user = userRepository.findByGoogleSub(googleSub)
                 .or(() -> userRepository.findByEmail(email))
@@ -206,6 +203,63 @@ public class AuthService {
             throw ex;
         } catch (Exception ex) {
             throw new BadCredentialsException("Failed to verify Google ID token");
+        }
+    }
+
+    private record GoogleUserInfo(String sub, String email, String name, String picture) {}
+
+    private GoogleUserInfo resolveGoogleUser(String idTokenString, String accessTokenString) {
+        if (idTokenString != null && !idTokenString.isBlank()
+                && googleClientId != null && !googleClientId.isBlank()) {
+            try {
+                GoogleIdToken.Payload payload = verifyGoogleToken(idTokenString);
+                return new GoogleUserInfo(
+                        payload.getSubject(),
+                        payload.getEmail().toLowerCase(),
+                        payload.get("name") != null ? payload.get("name").toString() : payload.getEmail(),
+                        payload.get("picture") != null ? payload.get("picture").toString() : null
+                );
+            } catch (BadCredentialsException ex) {
+                if (accessTokenString == null || accessTokenString.isBlank()) {
+                    throw ex;
+                }
+                return fetchGoogleUserInfo(accessTokenString);
+            }
+        }
+        if (accessTokenString != null && !accessTokenString.isBlank()) {
+            return fetchGoogleUserInfo(accessTokenString);
+        }
+        throw new BadCredentialsException("Google token is required");
+    }
+
+    private GoogleUserInfo fetchGoogleUserInfo(String accessToken) {
+        try {
+            var client = java.net.http.HttpClient.newHttpClient();
+            var req = java.net.http.HttpRequest.newBuilder()
+                    .uri(java.net.URI.create("https://www.googleapis.com/oauth2/v3/userinfo"))
+                    .header("Authorization", "Bearer " + accessToken)
+                    .GET()
+                    .build();
+            var res = client.send(req, java.net.http.HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() != 200) {
+                throw new BadCredentialsException("Invalid Google access token");
+            }
+            var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(res.body());
+            String sub = node.path("sub").asText("");
+            String email = node.path("email").asText("");
+            if (sub.isBlank() || email.isBlank()) {
+                throw new BadCredentialsException("Incomplete Google profile");
+            }
+            return new GoogleUserInfo(
+                    sub,
+                    email,
+                    node.path("name").asText(email),
+                    node.path("picture").asText(null)
+            );
+        } catch (BadCredentialsException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new BadCredentialsException("Failed to verify Google access token");
         }
     }
 }

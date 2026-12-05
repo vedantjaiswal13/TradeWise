@@ -227,7 +227,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         backgroundColor: AppTheme.surface,
         selectedIndex: 0,
         onDestinationSelected: (idx) {
-          if (idx == 1) _openSearchSheet();
+          if (idx == 1) context.go('/market');
           if (idx == 2) context.go('/insights');
           if (idx == 3) context.go('/account');
         },

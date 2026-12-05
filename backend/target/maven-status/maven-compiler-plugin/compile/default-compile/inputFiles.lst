@@ -6,6 +6,7 @@ D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\config\WebSocke
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\AuthController.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\BacktestController.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\InsightsController.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\MarketController.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\OrderController.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\PortfolioController.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\controller\PriceSocketController.java
@@ -32,8 +33,10 @@ D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\respo
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\CandleResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\ChargesResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\HoldingResponse.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\IndexResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\InsightsResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\MarketStatusResponse.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\MoverResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\OrderResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\PortfolioResponse.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\dto\response\QuoteResponse.java
@@ -58,10 +61,13 @@ D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\repositor
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\AuthService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\BacktestService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\calculator\RiskAndBehaviorCalculator.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\calculator\TodayMistakeAnalyzer.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\calculator\TradeMetricsCalculator.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\CandleService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\ChargesCalculator.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\InsightsService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\MarketHoursService.java
+D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\MarketService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\PortfolioService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\StockService.java
 D:\IEEE\APP PROJECT\backend\src\main\java\com\yourname\tradewise\model\service\TradingService.java

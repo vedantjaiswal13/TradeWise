@@ -12,6 +12,7 @@ import java.util.Set;
 public interface MarketDataProvider {
     Optional<CachedQuote> fetchLtpQuote(String symbol, String instrumentKey);
     List<CandleResponse> fetchCandles(String symbol, String instrumentKey, String range);
+    List<CandleResponse> fetchCandlesByInterval(String symbol, String instrumentKey, String interval, String from, String to);
     Optional<Boolean> fetchExchangeOpenStatus();
     Set<LocalDate> fetchMarketHolidays();
 }

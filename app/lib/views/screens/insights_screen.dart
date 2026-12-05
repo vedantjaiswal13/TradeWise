@@ -6,6 +6,7 @@ import '../../controllers/backtest_controller.dart';
 import '../../controllers/insights_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/inr_format.dart';
+import '../../models/insights.dart';
 import '../widgets/stat_card.dart';
 
 class InsightsScreen extends ConsumerWidget {
@@ -141,6 +142,10 @@ class InsightsScreen extends ConsumerWidget {
                         ],
                       ),
                     const SizedBox(height: 20),
+                    if (ins.todayReview != null) ...[
+                      _TodayReviewCard(review: ins.todayReview!),
+                      const SizedBox(height: 16),
+                    ],
                     const Text(
                       'Trading Pattern Insights',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -291,7 +296,7 @@ class InsightsScreen extends ConsumerWidget {
         selectedIndex: 2,
         onDestinationSelected: (idx) {
           if (idx == 0) context.go('/home');
-          if (idx == 1) context.go('/home');
+          if (idx == 1) context.go('/market');
           if (idx == 3) context.go('/account');
         },
         destinations: const [
@@ -334,6 +339,111 @@ class InsightsScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _TodayReviewCard extends StatelessWidget {
+  final TodayReview review;
+
+  const _TodayReviewCard({required this.review});
+
+  @override
+  Widget build(BuildContext context) {
+    final hasMistakes = review.mistakes.isNotEmpty;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  "Today's Trade Review",
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                ),
+                Text(
+                  '${review.todayTradesCount} TRADES TODAY',
+                  style: TextStyle(
+                    color: hasMistakes ? AppTheme.red : AppTheme.green,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              review.summary,
+              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
+            ),
+            if (hasMistakes) ...[
+              const SizedBox(height: 12),
+              ...review.mistakes.map(
+                (m) => Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppTheme.redBg,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppTheme.red.withValues(alpha: 0.35)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${m.rule} · ${m.severity}',
+                          style: const TextStyle(
+                            color: AppTheme.red,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          m.detail,
+                          style: const TextStyle(color: AppTheme.textPrimary, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (review.improvements.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              const Text(
+                'What to Improve',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 6),
+              ...review.improvements.map(
+                (tip) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.check_circle_outline, size: 15, color: AppTheme.green),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          tip,
+                          style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

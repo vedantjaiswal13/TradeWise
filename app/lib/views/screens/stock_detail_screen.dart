@@ -1,6 +1,7 @@
 // NSE stock detail and paper trade screen with live WebSocket quote, OHLC chart, and buy/sell sheet.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../controllers/candle_controller.dart';
 import '../../controllers/history_controller.dart';
 import '../../controllers/portfolio_controller.dart';
 import '../../controllers/quote_controller.dart';
@@ -8,6 +9,7 @@ import '../../controllers/watchlist_controller.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/inr_format.dart';
 import '../../models/holding.dart';
+import '../widgets/candle_chart.dart';
 import '../widgets/pill_badge.dart';
 import '../widgets/price_chart.dart';
 import '../widgets/trade_sheet.dart';
@@ -22,14 +24,20 @@ class StockDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
+  bool _isCandleMode = false;
   String _selectedRange = '6M';
+  String _selectedInterval = '1D';
   static const _ranges = ['1D', '1W', '1M', '6M', '1Y', 'ALL'];
+  static const _intervals = ['1m', '5m', '15m', '1h', '1D'];
 
   @override
   Widget build(BuildContext context) {
     final upperSymbol = widget.symbol.toUpperCase();
     final quoteAsync = ref.watch(quoteControllerProvider(upperSymbol));
     final candlesAsync = ref.watch(historyControllerProvider((symbol: upperSymbol, range: _selectedRange)));
+    final ohlcAsync = _isCandleMode
+        ? ref.watch(candleControllerProvider((symbol: upperSymbol, interval: _selectedInterval)))
+        : null;
     final portfolio = ref.watch(portfolioControllerProvider).valueOrNull;
     final watchlist = ref.watch(watchlistControllerProvider).valueOrNull ?? [];
     final isWatched = watchlist.any((w) => w.symbol == upperSymbol);
@@ -139,51 +147,113 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        'Simulated live quote · ${quote.quoteLabel}${quote.stale ? ' (stale)' : ''}',
-                        style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
-                      ),
-                      const SizedBox(height: 16),
-                      candlesAsync.when(
-                        loading: () => const SizedBox(
-                          height: 150,
-                          child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                        ),
-                        error: (e, _) => SizedBox(
-                          height: 150,
-                          child: Center(child: Text('Chart unavailable', style: const TextStyle(color: AppTheme.textSecondary))),
-                        ),
-                        data: (candles) => PriceChart(
-                          values: candles.map((c) => c.close).toList(),
-                          height: 150,
-                        ),
-                      ),
-                      const SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: _ranges.map((r) {
-                          final active = r == _selectedRange;
-                          return GestureDetector(
-                            onTap: () => setState(() => _selectedRange = r),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: active ? AppTheme.surface : Colors.transparent,
-                                borderRadius: BorderRadius.circular(8),
-                                border: active ? Border.all(color: AppTheme.border) : null,
-                              ),
-                              child: Text(
-                                r,
-                                style: TextStyle(
-                                  color: active ? AppTheme.textPrimary : AppTheme.textSecondary,
-                                  fontSize: 12,
-                                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Simulated live quote · ${quote.quoteLabel}${quote.stale ? ' (stale)' : ''}',
+                              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                              color: AppTheme.surface,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppTheme.border),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                _modeChip('Line', !_isCandleMode, () => setState(() => _isCandleMode = false)),
+                                _modeChip('Candle', _isCandleMode, () => setState(() => _isCandleMode = true)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      if (!_isCandleMode) ...[
+                        candlesAsync.when(
+                          loading: () => const SizedBox(
+                            height: 150,
+                            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                          ),
+                          error: (e, _) => const SizedBox(
+                            height: 150,
+                            child: Center(child: Text('Chart unavailable', style: TextStyle(color: AppTheme.textSecondary))),
+                          ),
+                          data: (candles) => PriceChart(
+                            values: candles.map((c) => c.close).toList(),
+                            height: 150,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: _ranges.map((r) {
+                            final active = r == _selectedRange;
+                            return GestureDetector(
+                              onTap: () => setState(() => _selectedRange = r),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: active ? AppTheme.surface : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: active ? Border.all(color: AppTheme.border) : null,
+                                ),
+                                child: Text(
+                                  r,
+                                  style: TextStyle(
+                                    color: active ? AppTheme.textPrimary : AppTheme.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
+                            );
+                          }).toList(),
+                        ),
+                      ] else ...[
+                        ohlcAsync!.when(
+                          loading: () => const SizedBox(
+                            height: 260,
+                            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                          ),
+                          error: (e, _) => const SizedBox(
+                            height: 260,
+                            child: Center(child: Text('Candles unavailable', style: TextStyle(color: AppTheme.textSecondary))),
+                          ),
+                          data: (ohlc) => CandleChart(candles: ohlc, height: 260),
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: _intervals.map((iv) {
+                            final active = iv == _selectedInterval;
+                            return GestureDetector(
+                              onTap: () => setState(() => _selectedInterval = iv),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: active ? AppTheme.surface : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: active ? Border.all(color: AppTheme.border) : null,
+                                ),
+                                child: Text(
+                                  iv,
+                                  style: TextStyle(
+                                    color: active ? AppTheme.textPrimary : AppTheme.textSecondary,
+                                    fontSize: 12,
+                                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -267,6 +337,27 @@ class _StockDetailScreenState extends ConsumerState<StockDetailScreen> {
             ],
           );
         },
+      ),
+    );
+  }
+
+  Widget _modeChip(String label, bool active, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: active ? AppTheme.cardHigh : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: active ? AppTheme.textPrimary : AppTheme.textSecondary,
+            fontSize: 11,
+            fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+          ),
+        ),
       ),
     );
   }

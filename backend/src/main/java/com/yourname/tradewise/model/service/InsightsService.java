@@ -3,12 +3,14 @@ package com.yourname.tradewise.model.service;
 
 import com.yourname.tradewise.model.dto.response.HoldingResponse;
 import com.yourname.tradewise.model.dto.response.InsightsResponse;
+import com.yourname.tradewise.model.dto.response.InsightsResponse.TodayReview;
 import com.yourname.tradewise.model.dto.response.PortfolioResponse;
 import com.yourname.tradewise.model.entity.Order;
 import com.yourname.tradewise.model.entity.StockSectorMap;
 import com.yourname.tradewise.model.repository.OrderRepository;
 import com.yourname.tradewise.model.repository.StockSectorRepository;
 import com.yourname.tradewise.model.service.calculator.RiskAndBehaviorCalculator;
+import com.yourname.tradewise.model.service.calculator.TodayMistakeAnalyzer;
 import com.yourname.tradewise.model.service.calculator.TradeMetricsCalculator;
 import org.springframework.stereotype.Service;
 
@@ -29,19 +31,22 @@ public class InsightsService {
     private final StockSectorRepository sectorRepository;
     private final TradeMetricsCalculator metricsCalculator;
     private final RiskAndBehaviorCalculator riskCalculator;
+    private final TodayMistakeAnalyzer todayMistakeAnalyzer;
 
     public InsightsService(
             PortfolioService portfolioService,
             OrderRepository orderRepository,
             StockSectorRepository sectorRepository,
             TradeMetricsCalculator metricsCalculator,
-            RiskAndBehaviorCalculator riskCalculator
+            RiskAndBehaviorCalculator riskCalculator,
+            TodayMistakeAnalyzer todayMistakeAnalyzer
     ) {
         this.portfolioService = portfolioService;
         this.orderRepository = orderRepository;
         this.sectorRepository = sectorRepository;
         this.metricsCalculator = metricsCalculator;
         this.riskCalculator = riskCalculator;
+        this.todayMistakeAnalyzer = todayMistakeAnalyzer;
     }
 
     public InsightsResponse getInsights(Long userId) {
@@ -64,6 +69,7 @@ public class InsightsService {
         int riskIndex = riskCalculator.calculateRiskIndex(
                 portfolio.holdings(), portfolio.netWorth(), portfolio.holdingsValue(), topSectorPct);
         String riskLabel = riskCalculator.classifyRisk(riskIndex, topSector);
+        TodayReview todayReview = todayMistakeAnalyzer.analyze(allOrders, portfolio, topSector, topSectorPct);
 
         boolean enoughTrades = closedTrades.size() >= MIN_CLOSED_TRADES;
         if (!enoughTrades) {
@@ -81,6 +87,7 @@ public class InsightsService {
                     sectorAllocation,
                     BigDecimal.ZERO,
                     BigDecimal.ZERO,
+                    todayReview,
                     DISCLAIMER
             );
         }
@@ -105,6 +112,7 @@ public class InsightsService {
                 sectorAllocation,
                 lossDiscipline.speedPercent(),
                 lossDiscipline.preservedCapital(),
+                todayReview,
                 DISCLAIMER
         );
     }
